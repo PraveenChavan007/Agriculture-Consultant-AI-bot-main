@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Agri Consult Pro</title>
+  <style>
+    body { font-family: Arial; padding: 40px; }
+    #chat-box { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; margin-bottom: 10px; }
+    .user { color: green; }
+    .bot { color: blue; }
+  </style>
+</head>
+<body>
+  <h1>Agri Consult Pro</h1>
+  <div id="chat-box"></div>
+  <input type="text" id="user-query" placeholder="Ask something about agriculture..." size="50"/>
+  <button onclick="sendQuery()">Ask</button>
+
+  <script>
+    function sendQuery() {
+      const query = document.getElementById("user-query").value;
+      if (!query) return;
+
+      const chatBox = document.getElementById("chat-box");
+      chatBox.innerHTML += `<p class="user"><strong>You:</strong> ${query}</p>`;
+      document.getElementById("user-query").value = "";
+
+      fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query })
+      })
+      .then(res => res.json())
+      .then(data => {
+        chatBox.innerHTML += `<p class="bot"><strong>Bot:</strong> ${data.answer}</p>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+      })
+      .catch(() => {
+        chatBox.innerHTML += `<p class="bot">Bot: Error contacting local model.</p>`;
+      });
+    }
+  </script>
+</body>
+</html>
+
+
+
+<!-- <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const inputField = document.querySelector('input[type="text"]');
+    const sendButton = document.querySelector('button');
+
+    inputField.addEventListener("keypress", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault(); // Prevent form submission if inside form
+        sendButton.click();     // Simulate button click
+      }
+    });
+  });
+</script> -->
